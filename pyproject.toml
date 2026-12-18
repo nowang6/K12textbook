@@ -1,0 +1,15 @@
+[build-system]
+requires = ["uv_build>=0.11.0,<0.13"]
+build-backend = "uv_build"
+
+[project]
+name = "k12-tts"
+version = "0.1.0"
+description = "K12 教材有声化文本解析、切分与过滤"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+k12-split = "k12_tts.split:main"
+k12-clean = "k12_tts.clean:main"

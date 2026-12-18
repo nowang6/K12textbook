@@ -1,0 +1,33 @@
+# Local datasets, generated exports and session logs
+/raw/*
+!/raw/.gitkeep
+/out/*
+!/out/.gitkeep
+*.jsonl
+/*.txt
+.cache/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+*.log
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
