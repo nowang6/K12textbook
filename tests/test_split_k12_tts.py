@@ -38,6 +38,13 @@ class TestUnits(unittest.TestCase):
     def setUp(self):
         self.cfg = config.SplitConfig()
 
+    def test_default_target_duration(self):
+        text = "，".join(["春风吹过青青的草地", "小河静静流过山谷", "柳树长出新芽", "燕子飞回了故乡", "孩子们走出家门", "一起去河边放风筝"]) + "。"
+        units = duration.estimate_read_units(text, self.cfg)
+        self.assertEqual(duration.count_hanzi(text), 45)
+        self.assertAlmostEqual(units, self.cfg.target_units)
+        self.assertAlmostEqual(units / self.cfg.units_per_sec, 13)
+
     # ---- 归一化 ----
     def test_halfwidth_punctuation_becomes_fullwidth(self):
         cases = {
@@ -304,15 +311,15 @@ class TestFullDataset(unittest.TestCase):
 
     def test_length_distribution_of_chinese_body(self):
         hz = [c["hanzi_count"] for c in self.body_zh]
-        self.assertGreater(len(hz), 150_000)
-        self.assertTrue(29 <= self.percent(hz, 0.5) <= 33, self.percent(hz, 0.5))
-        self.assertLessEqual(self.percent(hz, 0.90), 45)
-        self.assertLessEqual(self.percent(hz, 0.99), 51)
-        self.assertGreaterEqual(sum(1 for x in hz if 25 <= x <= 45) / len(hz), 0.65)
+        self.assertGreater(len(hz), 130_000)
+        self.assertTrue(36 <= self.percent(hz, 0.5) <= 40, self.percent(hz, 0.5))
+        self.assertLessEqual(self.percent(hz, 0.90), 55)
+        self.assertLessEqual(self.percent(hz, 0.99), 62)
+        self.assertGreaterEqual(sum(1 for x in hz if 35 <= x <= 55) / len(hz), 0.52)
         units = [c["read_units"] for c in self.body_zh]
-        self.assertGreaterEqual(sum(1 for x in units if 20 <= x <= 54) / len(units), 0.87)
+        self.assertGreaterEqual(sum(1 for x in units if self.cfg.hard_min_units <= x <= self.cfg.hard_max_units) / len(units), 0.76)
         secs = [c["est_duration_s"] for c in self.body_zh]
-        self.assertTrue(7.5 <= sum(secs) / len(secs) <= 8.5, sum(secs) / len(secs))
+        self.assertTrue(10.2 <= sum(secs) / len(secs) <= 11.2, sum(secs) / len(secs))
 
     def test_cut_points_end_on_sentence_boundaries(self):
         ends = Counter(c["end_level"] for c in self.body_zh)

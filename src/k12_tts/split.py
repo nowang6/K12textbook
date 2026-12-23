@@ -46,12 +46,12 @@ def print_report(all_chunks: list[dict], stats: Counter, cfg: SplitConfig, sampl
         def q(arr: list, p: float):
             return arr[min(int(p * n), n - 1)]
 
-        in_25_45_hz = sum(1 for x in hanzis if 25 <= x <= 45) / n * 100
-        in_28_42_hz = sum(1 for x in hanzis if 28 <= x <= 42) / n * 100
-        in_20_54_u = sum(1 for x in units if 20 <= x <= 54) / n * 100
-        in_7_11_s = sum(1 for x in durs if 7.0 <= x <= 11.0) / n * 100
-        lt_20_u = sum(1 for x in units if x < 20) / n * 100
-        gt_54_u = sum(1 for x in units if x > 54) / n * 100
+        in_35_55_hz = sum(1 for x in hanzis if 35 <= x <= 55) / n * 100
+        in_38_52_hz = sum(1 for x in hanzis if 38 <= x <= 52) / n * 100
+        in_bounds_u = sum(1 for x in units if cfg.hard_min_units <= x <= cfg.hard_max_units) / n * 100
+        in_11_15_s = sum(1 for x in durs if 11.0 <= x <= 15.0) / n * 100
+        below_min_u = sum(1 for x in units if x < cfg.hard_min_units) / n * 100
+        above_max_u = sum(1 for x in units if x > cfg.hard_max_units) / n * 100
 
         end_dist = Counter(c["end_level"] for c in body_zh)
         seg_dist = Counter(c["seg_type"] for c in body_zh)
@@ -60,7 +60,7 @@ def print_report(all_chunks: list[dict], stats: Counter, cfg: SplitConfig, sampl
         print(f"  汉字数   : avg={sum(hanzis)/n:.1f}, P10={q(hanzis,0.1)}, P25={q(hanzis,0.25)}, P50={q(hanzis,0.5)}, P75={q(hanzis,0.75)}, P90={q(hanzis,0.9)}, P95={q(hanzis,0.95)}, P99={q(hanzis,0.99)}")
         print(f"  等效单元 : avg={sum(units)/n:.1f}, P10={q(units,0.1)}, P25={q(units,0.25)}, P50={q(units,0.5)}, P75={q(units,0.75)}, P90={q(units,0.9)}, P95={q(units,0.95)}, P99={q(units,0.99)}")
         print(f"  预计时长 : avg={sum(durs)/n:.2f}s, P25={q(durs,0.25)}s, P50={q(durs,0.5)}s, P75={q(durs,0.75)}s, P90={q(durs,0.9)}s, P95={q(durs,0.95)}s")
-        print(f"  命中区间 : 汉字[25~45]={in_25_45_hz:.1f}% (核心[28~42]={in_28_42_hz:.1f}%) | 单元[20~54]={in_20_54_u:.1f}% | 时长[7~11s]={in_7_11_s:.1f}% | <20u={lt_20_u:.1f}% | >54u={gt_54_u:.2f}%")
+        print(f"  命中区间 : 汉字[35~55]={in_35_55_hz:.1f}% (核心[38~52]={in_38_52_hz:.1f}%) | 单元[{cfg.hard_min_units:g}~{cfg.hard_max_units:g}]={in_bounds_u:.1f}% | 时长[11~15s]={in_11_15_s:.1f}% | <{cfg.hard_min_units:g}u={below_min_u:.1f}% | >{cfg.hard_max_units:g}u={above_max_u:.2f}%")
         print(f"  切点分布 : " + ", ".join(f"{k}={v:,} ({v/n*100:.1f}%)" for k, v in end_dist.most_common()))
         print(f"  类型分布 : " + ", ".join(f"{k}={v:,} ({v/n*100:.1f}%)" for k, v in seg_dist.most_common()))
 
@@ -85,8 +85,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="K12 教材全文有声化（场景 2）TTS 切分工具")
     parser.add_argument("-i", "--input", type=Path, default=Path("raw/textbook.jsonl"), help="输入 jsonl 路径")
     parser.add_argument("-o", "--output", type=Path, default=None, help="输出切分结果 jsonl 路径（不传则仅统计）")
-    parser.add_argument("--target-units", type=float, default=38.5, help="目标等效朗读单元（默认 38.5，约 35 汉字 / 9 秒）")
-    parser.add_argument("--units-per-sec", type=float, default=4.25, help="语速换算：单元/秒（默认 4.25）")
+    parser.add_argument("--target-units", type=float, default=SplitConfig.target_units, help="目标等效朗读单元（默认 %(default)s，约 45 汉字 / 13 秒）")
+    parser.add_argument("--units-per-sec", type=float, default=SplitConfig.units_per_sec, help="语速换算：单元/秒（默认约 %(default).4f）")
     parser.add_argument("--zh-only", action="store_true", help="跳过纯英文教材")
     parser.add_argument("--math-policy", choices=["skip", "keep"], default="skip", help="残留复杂 LaTeX 公式的处理策略")
     parser.add_argument("--drop-tables", action="store_true", help="跳过 Markdown 表格（默认保留为标签行）")

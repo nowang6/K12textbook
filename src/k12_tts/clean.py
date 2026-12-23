@@ -140,10 +140,10 @@ def summarize(chunks: list[dict]) -> dict:
         "hz_p10": percentile(hz, 0.10), "hz_p25": percentile(hz, 0.25), "hz_p50": percentile(hz, 0.50),
         "hz_p75": percentile(hz, 0.75), "hz_p90": percentile(hz, 0.90), "hz_p99": percentile(hz, 0.99),
         "hz_mean": (sum(hz) / len(hz)) if hz else 0,
-        "hz_in_25_45": (sum(1 for x in hz if 25 <= x <= 45) / len(hz)) if hz else 0,
+        "hz_in_35_55": (sum(1 for x in hz if 35 <= x <= 55) / len(hz)) if hz else 0,
         "dur_mean": (sum(dur) / len(dur)) if dur else 0,
         "dur_p25": percentile(dur, 0.25), "dur_p50": percentile(dur, 0.50), "dur_p90": percentile(dur, 0.90),
-        "dur_in_7_11": (sum(1 for x in dur if 7 <= x <= 11) / len(dur)) if dur else 0,
+        "dur_in_11_15": (sum(1 for x in dur if 11 <= x <= 15) / len(dur)) if dur else 0,
         "end_levels": Counter(c["end_level"] for c in zh_body),
         "stage_hz_p50": {
             st: percentile(sorted(c["hanzi_count"] for c in zh_body if c["subset"] == st), 0.50) for st in STAGES
@@ -158,10 +158,10 @@ def print_distribution(title: str, s: dict) -> None:
     n = s["zh_body_n"]
     print(
         f"  中文正文 {n:,} 条 | 汉字数 均值 {s['hz_mean']:.1f}, P10={s['hz_p10']}, P25={s['hz_p25']}, "
-        f"P50={s['hz_p50']}, P75={s['hz_p75']}, P90={s['hz_p90']}, P99={s['hz_p99']} | [25~45]占 {s['hz_in_25_45']*100:.1f}%"
+        f"P50={s['hz_p50']}, P75={s['hz_p75']}, P90={s['hz_p90']}, P99={s['hz_p99']} | [35~55]占 {s['hz_in_35_55']*100:.1f}%"
     )
     print(
-        f"  预计时长 均值 {s['dur_mean']:.2f}s, P25={s['dur_p25']}s, P50={s['dur_p50']}s, P90={s['dur_p90']}s | [7~11s]占 {s['dur_in_7_11']*100:.1f}%"
+        f"  预计时长 均值 {s['dur_mean']:.2f}s, P25={s['dur_p25']}s, P50={s['dur_p50']}s, P90={s['dur_p90']}s | [11~15s]占 {s['dur_in_11_15']*100:.1f}%"
     )
     if n:
         print("  切点: " + ", ".join(f"{k}={v:,}({v/n*100:.1f}%)" for k, v in s["end_levels"].most_common()))

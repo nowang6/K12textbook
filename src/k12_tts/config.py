@@ -9,15 +9,15 @@ from dataclasses import dataclass, field
 
 @dataclass
 class SplitConfig:
-    # 目标长度（以“等效朗读单元”计：35 汉字 + ~3.5 停顿单元 ≈ 38.5 单元；÷ 4.25 ≈ 9.0 秒）
-    target_units: float = 38.5
-    soft_min_units: float = 30.0
-    soft_max_units: float = 46.0
-    hard_min_units: float = 20.0
-    hard_max_units: float = 54.0
+    # 目标长度（以“等效朗读单元”计：45 汉字 + 约 4.5 停顿单元 ≈ 49.5 单元，目标时长 13 秒）
+    target_units: float = 49.5
+    soft_min_units: float = 41.0
+    soft_max_units: float = 57.0
+    hard_min_units: float = 30.0
+    hard_max_units: float = 65.0
 
     # 语速换算：等效朗读单元 / 秒
-    units_per_sec: float = 4.25
+    units_per_sec: float = target_units / 13.0
 
     # 句内标点停顿折算（段内停顿计入读长，句末切换停顿计入 pause_after_ms）
     en_word_units: float = 1.8

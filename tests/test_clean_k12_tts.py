@@ -165,7 +165,7 @@ class TestCleanedOutput(unittest.TestCase):
     def test_only_hard_rejects_are_removed(self):
         """软标记类别必须仍然保留：逗号截断、无标点结尾、过短、标题/标签、含 OCR 错字的片段。"""
         ends = Counter(r["end_level"] for r in self.kept)
-        self.assertGreater(ends["L3"], 15_000)
+        self.assertGreater(ends["L3"], 11_000)
         self.assertGreater(ends["L4"], 5_000)
         types = Counter(r["seg_type"] for r in self.kept)
         for t in ("heading", "heading_l1", "label", "short_label", "list_item", "dialogue", "poetry"):
@@ -192,7 +192,7 @@ class TestCleanedOutput(unittest.TestCase):
     def test_expected_scale(self):
         n_rej = len(self.rej)
         self.assertTrue(9_000 <= n_rej <= 10_500, n_rej)
-        self.assertGreater(len(self.kept), 240_000)
+        self.assertGreater(len(self.kept), 210_000)
         self.assertGreater(len(self.kept) / len(self.src), 0.95)
         kept_hanzi = sum(r["hanzi_count"] for r in self.kept)
         src_hanzi = sum(r["hanzi_count"] for r in self.src)
